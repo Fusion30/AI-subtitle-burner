@@ -1,0 +1,26 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Runtime/generated files
+uploads/
+outputs/
+data/
+
+# Local learning/practice files
+services/subtitleServicePractice.js
+pathPractice.js
+notes.txt
+transcribe.txt
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS/editor noise
+.DS_Store
+Thumbs.db

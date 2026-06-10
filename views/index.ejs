@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio Reel Maker</title>
+    <style>
+      :root {
+        color: whitesmoke;
+        background: #000000;
+        font-family: Arial, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: whitesmoke;
+        background: #000000;
+      }
+
+      main {
+        min-height: 100vh;
+        width: min(100%, 520px);
+        margin: 0 auto;
+        padding: 24px 18px 32px;
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        gap: 24px;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 700;
+      }
+
+      .stage {
+        display: grid;
+        align-content: center;
+        gap: 18px;
+      }
+
+      .recorder {
+        min-height: 360px;
+        border: 1px solid rgba(245, 245, 245, 0.14);
+        border-radius: 8px;
+        background: #080808;
+        display: grid;
+        place-items: center;
+        padding: 24px;
+      }
+
+      .record-button {
+        width: 132px;
+        aspect-ratio: 1;
+        border: 1px solid rgba(245, 245, 245, 0.3);
+        border-radius: 50%;
+        color: whitesmoke;
+        background: #d6122a;
+        font-size: 17px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .record-button.is-recording {
+        background: #5b0a14;
+        animation: pulse 1.2s infinite;
+      }
+
+      @keyframes pulse {
+        0% {
+          box-shadow: 0 0 0 0 rgba(214, 18, 42, 0.45);
+        }
+
+        100% {
+          box-shadow: 0 0 0 24px rgba(214, 18, 42, 0);
+        }
+      }
+
+      .controls {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      button {
+        width: 100%;
+        min-height: 44px;
+        border: 1px solid rgba(245, 245, 245, 0.2);
+        border-radius: 6px;
+        color: whitesmoke;
+        background: #151515;
+        font-size: 15px;
+        cursor: pointer;
+      }
+
+      .button-link {
+        min-height: 44px;
+        display: grid;
+        place-items: center;
+        border: 1px solid rgba(245, 245, 245, 0.2);
+        border-radius: 6px;
+        color: whitesmoke;
+        background: #151515;
+        font-size: 15px;
+        text-decoration: none;
+      }
+
+      button:disabled {
+        color: rgba(245, 245, 245, 0.35);
+        cursor: not-allowed;
+      }
+
+      audio,
+      video {
+        width: 100%;
+      }
+
+      video {
+        max-height: 70vh;
+        aspect-ratio: 9 / 16;
+        object-fit: contain;
+        border-radius: 8px;
+        background: #050505;
+      }
+
+      .status,
+      .message,
+      .error {
+        border: 1px solid rgba(245, 245, 245, 0.14);
+        border-radius: 8px;
+        padding: 14px;
+        background: #080808;
+      }
+
+      .status {
+        min-height: 48px;
+        color: rgba(245, 245, 245, 0.78);
+      }
+
+      .message strong,
+      .error strong {
+        display: block;
+        margin-bottom: 10px;
+      }
+
+      .error {
+        border-color: rgba(255, 92, 92, 0.45);
+      }
+
+      dl {
+        margin: 0;
+        display: grid;
+        gap: 8px;
+      }
+
+      dt {
+        color: rgba(245, 245, 245, 0.58);
+        font-size: 13px;
+      }
+
+      dd {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+
+      .fallback-form {
+        display: grid;
+        gap: 12px;
+        border-top: 1px solid rgba(245, 245, 245, 0.12);
+        padding-top: 18px;
+      }
+
+      .export-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .platform-actions {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+
+      .your-reels {
+        display: grid;
+        gap: 14px;
+      }
+
+      .your-reels h2 {
+        margin: 0;
+        font-size: 20px;
+      }
+
+      .reel-list {
+        display: grid;
+        gap: 16px;
+      }
+
+      .reel-card {
+        display: grid;
+        gap: 10px;
+        border: 1px solid rgba(245, 245, 245, 0.14);
+        border-radius: 8px;
+        padding: 10px;
+        background: #080808;
+      }
+
+      .reel-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        color: rgba(245, 245, 245, 0.7);
+        font-size: 13px;
+      }
+
+      .reel-actions {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10px;
+      }
+
+      .reel-actions form {
+        margin: 0;
+      }
+
+      .danger-button {
+        border-color: rgba(255, 92, 92, 0.45);
+        color: #ffb4b4;
+      }
+
+      .empty-state {
+        color: rgba(245, 245, 245, 0.68);
+      }
+
+      input[type="file"] {
+        width: 100%;
+        color: whitesmoke;
+        border: 1px solid rgba(245, 245, 245, 0.16);
+        border-radius: 6px;
+        padding: 10px;
+        background: #080808;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Audio Reel</h1>
+      </header>
+
+      <section class="stage">
+        <div class="recorder">
+          <button class="record-button" id="recordButton" type="button">Record</button>
+        </div>
+
+        <div class="controls">
+          <button id="stopButton" type="button" disabled>Stop</button>
+          <button id="submitButton" type="button" disabled>Create Reel</button>
+        </div>
+
+        <audio id="audioPreview" controls hidden></audio>
+        <div class="status" id="status">Ready</div>
+
+        <% if (result?.videoUrl) { %>
+          <video controls playsinline src="<%= result.videoUrl %>"></video>
+          <section class="message">
+            <strong>Export</strong>
+            <div class="export-actions">
+              <a class="button-link" href="<%= result.videoUrl %>" download>Download MP4</a>
+              <button class="share-video-button" type="button" data-video-url="<%= result.videoUrl %>">Share</button>
+              <button class="copy-video-link-button" type="button" data-video-url="<%= result.videoUrl %>">Copy Link</button>
+              <a class="button-link" href="<%= result.videoUrl %>" target="_blank" rel="noreferrer">Open Video</a>
+            </div>
+            <div class="platform-actions">
+              <a class="button-link" href="https://studio.youtube.com" target="_blank" rel="noreferrer">YouTube</a>
+              <a class="button-link" href="https://www.instagram.com" target="_blank" rel="noreferrer">Instagram</a>
+              <a class="button-link" href="https://www.tiktok.com/upload" target="_blank" rel="noreferrer">TikTok</a>
+            </div>
+          </section>
+        <% } %>
+
+        <% if (result) { %>
+          <section class="message">
+            <strong><%= result.message %></strong>
+            <dl>
+              <dt>Audio</dt>
+              <dd><%= result.file.originalname || result.file.originalName %></dd>
+              <% if (result.subtitlePath) { %>
+                <dt>Subtitle</dt>
+                <dd><%= result.subtitlePath %></dd>
+              <% } %>
+              <% if (result.videoPath) { %>
+                <dt>Video</dt>
+                <dd><%= result.videoPath %></dd>
+              <% } %>
+            </dl>
+          </section>
+        <% } %>
+
+        <% if (error) { %>
+          <section class="error">
+            <strong>Error</strong>
+            <p><%= error %></p>
+          </section>
+        <% } %>
+
+        <form class="fallback-form" action="/upload-audio" method="post" enctype="multipart/form-data">
+          <input type="file" name="audio" accept="audio/*">
+          <button type="submit">Upload Audio</button>
+        </form>
+      </section>
+
+      <section class="your-reels">
+        <h2>Your Reels</h2>
+
+        <% if (yourReels.length === 0) { %>
+          <p class="empty-state">No reels yet.</p>
+        <% } else { %>
+          <div class="reel-list">
+            <% yourReels.forEach((reel) => { %>
+              <article class="reel-card">
+                <video controls playsinline preload="metadata" src="<%= reel.videoUrl %>"></video>
+                <div class="reel-meta">
+                  <span><%= new Date(reel.createdAt).toLocaleString() %></span>
+                  <span><%= reel.sizeLabel %></span>
+                </div>
+                <div class="reel-actions">
+                  <a class="button-link" href="<%= reel.videoUrl %>" download>Download MP4</a>
+                  <button class="share-video-button" type="button" data-video-url="<%= reel.videoUrl %>">Share</button>
+                  <button class="copy-video-link-button" type="button" data-video-url="<%= reel.videoUrl %>">Copy Link</button>
+                  <form class="delete-reel-form" action="/your-reels/<%= encodeURIComponent(reel.fileName) %>/delete" method="post">
+                    <button class="danger-button" type="submit">Delete</button>
+                  </form>
+                </div>
+              </article>
+            <% }) %>
+          </div>
+        <% } %>
+      </section>
+    </main>
+
+    <script>
+      const recordButton = document.getElementById('recordButton');
+      const stopButton = document.getElementById('stopButton');
+      const submitButton = document.getElementById('submitButton');
+      const audioPreview = document.getElementById('audioPreview');
+      const statusElement = document.getElementById('status');
+
+      let mediaRecorder;
+      let mediaStream;
+      let recordedChunks = [];
+      let recordedFile;
+
+      const getSupportedMimeType = () => {
+        const mimeTypes = [
+          'audio/webm;codecs=opus',
+          'audio/webm',
+          'audio/mp4',
+          'audio/ogg;codecs=opus',
+        ];
+
+        return mimeTypes.find((mimeType) => MediaRecorder.isTypeSupported(mimeType)) || '';
+      };
+
+      const getFileExtension = (mimeType) => {
+        if (mimeType.includes('mp4')) {
+          return 'm4a';
+        }
+
+        if (mimeType.includes('ogg')) {
+          return 'ogg';
+        }
+
+        return 'webm';
+      };
+
+      const setStatus = (message) => {
+        statusElement.textContent = message;
+      };
+
+      recordButton.addEventListener('click', async () => {
+        try {
+          recordedChunks = [];
+          recordedFile = null;
+          audioPreview.hidden = true;
+          submitButton.disabled = true;
+
+          mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const mimeType = getSupportedMimeType();
+          mediaRecorder = new MediaRecorder(mediaStream, mimeType ? { mimeType } : undefined);
+
+          mediaRecorder.addEventListener('dataavailable', (event) => {
+            if (event.data.size > 0) {
+              recordedChunks.push(event.data);
+            }
+          });
+
+          mediaRecorder.addEventListener('stop', () => {
+            const type = mediaRecorder.mimeType || mimeType || 'audio/webm';
+            const extension = getFileExtension(type);
+            const audioBlob = new Blob(recordedChunks, { type });
+
+            recordedFile = new File([audioBlob], `recording-${Date.now()}.${extension}`, { type });
+            audioPreview.src = URL.createObjectURL(audioBlob);
+            audioPreview.hidden = false;
+            submitButton.disabled = false;
+            recordButton.disabled = false;
+            recordButton.classList.remove('is-recording');
+            stopButton.disabled = true;
+            setStatus('Recording ready');
+
+            if (mediaStream) {
+              mediaStream.getTracks().forEach((track) => track.stop());
+            }
+          });
+
+          mediaRecorder.start();
+          recordButton.disabled = true;
+          recordButton.classList.add('is-recording');
+          stopButton.disabled = false;
+          setStatus('Recording');
+        } catch (error) {
+          setStatus(error.message);
+        }
+      });
+
+      stopButton.addEventListener('click', () => {
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+          mediaRecorder.stop();
+        }
+      });
+
+      submitButton.addEventListener('click', async () => {
+        if (!recordedFile) {
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append('audio', recordedFile);
+
+        submitButton.disabled = true;
+        recordButton.disabled = true;
+        stopButton.disabled = true;
+        setStatus('Creating reel');
+
+        try {
+          const response = await fetch('/upload-audio', {
+            method: 'POST',
+            body: formData,
+          });
+          const html = await response.text();
+
+          document.open();
+          document.write(html);
+          document.close();
+        } catch (error) {
+          setStatus(error.message);
+          recordButton.disabled = false;
+          submitButton.disabled = false;
+        }
+      });
+
+      const copyToClipboard = async (text) => {
+        if (navigator.clipboard) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+
+        const input = document.createElement('input');
+        input.value = text;
+        document.body.appendChild(input);
+        input.select();
+        document.execCommand('copy');
+        input.remove();
+      };
+
+      document.querySelectorAll('.share-video-button').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const absoluteVideoUrl = new URL(button.dataset.videoUrl, window.location.origin).href;
+
+          try {
+            if (navigator.share) {
+              await navigator.share({
+                title: 'Audio reel',
+                url: absoluteVideoUrl,
+              });
+            } else {
+              await copyToClipboard(absoluteVideoUrl);
+            }
+
+            button.textContent = 'Shared';
+          } catch (error) {
+            if (error.name !== 'AbortError') {
+              await copyToClipboard(absoluteVideoUrl);
+              button.textContent = 'Copied';
+            }
+          }
+
+          setTimeout(() => {
+            button.textContent = 'Share';
+          }, 1200);
+        });
+      });
+
+      document.querySelectorAll('.copy-video-link-button').forEach((button) => {
+        button.addEventListener('click', async () => {
+          const absoluteVideoUrl = new URL(button.dataset.videoUrl, window.location.origin).href;
+
+          await copyToClipboard(absoluteVideoUrl);
+          button.textContent = 'Copied';
+
+          setTimeout(() => {
+            button.textContent = 'Copy Link';
+          }, 1200);
+        });
+      });
+
+      document.querySelectorAll('.delete-reel-form').forEach((form) => {
+        form.addEventListener('submit', (event) => {
+          if (!window.confirm('Delete this reel and its related local files?')) {
+            event.preventDefault();
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
